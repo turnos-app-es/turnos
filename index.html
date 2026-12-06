@@ -89,6 +89,7 @@ label{display:block;font-weight:bold;margin-top:12px}
 <div class="card"><h2>Copia de seguridad</h2>
 <button class="bk" onclick="backup()">Descargar copia de seguridad</button>
 <button class="bk b2" onclick="$('rf').click()">Restaurar copia</button>
+<button class="bk b2" onclick="otroMovil()">Pasar mis turnos a otro móvil</button>
 <input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="restore(this)">
 <p style="font-size:16px;margin:12px 0 0;line-height:1.4">Guarda el archivo en Google Drive o envíatelo por correo. Si cambias de móvil o se borran los datos, lo restauras aquí.</p></div>
 <div class="help"><b>Ayuda:</b> toca un día para poner el turno y las horas extra. Con ⚙ Precios cambias lo que cobras por hora. Todo lo que apuntas se guarda solo en tu móvil. No se envía a nadie ni sale a internet. Si borras los datos del navegador, se pierde.</div>
@@ -116,7 +117,7 @@ label{display:block;font-weight:bold;margin-top:12px}
 <label>Precio de las horas extra a partir de la 9ª del mes (€)<br><small style="font-weight:normal">Hasta octubre de 2026, todas las horas extra se pagan a este precio.</small></label><input class="in" id="pe" type="number" inputmode="decimal" step="0.01" min="0">
 <label>Precio de la hora normal (€)<br><small style="font-weight:normal">Opcional. Déjalo en 0 si no lo necesitas.</small></label><input class="in" id="pn" type="number" inputmode="decimal" step="0.01" min="0">
 <label>Días de vacaciones al año</label><input class="in" id="vyi" type="number" inputmode="numeric" step="1" min="0">
-<hr><label>Pasar turnos de la app vieja</label><textarea class="nt" id="imp" placeholder="Pega aquí el código que te mandé por Telegram"></textarea>
+<hr><label>Pegar aquí un código (de la app vieja o de otro móvil)</label><textarea class="nt" id="imp" placeholder="Pega aquí el código que te mandé por Telegram"></textarea>
 <button class="ok" onclick="impPaste()">✔ Importar turnos</button>
 <br><button class="ok" onclick="saveSet()">✔ Guardar precios</button>
 <button class="cl" onclick="closeAll()">Cancelar</button></div></div>
@@ -201,6 +202,23 @@ function backup(){
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
  alert('Copia guardada: '+name+'\nBúscala en Descargas.');
 }
+function codigoDatos(){
+ var o={days:D.days,pn:D.pn||0,pe:D.pe||0,pt:D.pt,vy:D.vy};
+ var s=JSON.stringify(o),enc=new TextEncoder().encode(s),t='',i;
+ for(i=0;i<enc.length;i++)t+=String.fromCharCode(enc[i]);
+ return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function muestraCodigo(c){
+ $('imp').value=c;$('ovs').classList.add('on');
+ alert('No he podido copiarlo solo. En la ventana que se abre: mantén pulsado el cuadro de texto, toca en "Seleccionar todo" y luego en "Copiar".');
+}
+function otroMovil(){
+ if(!Object.keys(D.days).length){alert('Aún no tienes turnos apuntados.');return}
+ var c=codigoDatos();
+ var aviso=function(){alert('Código copiado.\n\nAhora pégalo en un mensaje de Telegram (por ejemplo en este chat) y ábrelo desde el móvil nuevo.\n\nEn el móvil nuevo: abre la app, toca en ⚙ Precios, pega el código en la casilla y toca en "Importar turnos".')};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(aviso,function(){muestraCodigo(c)});
+ else muestraCodigo(c);
+}
 function restore(inp){
  var f=inp.files[0];if(!f)return;
  var fr=new FileReader();
@@ -224,6 +242,20 @@ function impDo(b){
  b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
  var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
  var cnt=0;
+ if(arr&&arr.days){
+  for(var k in arr.days){
+   var dd=arr.days[k],qp=k.split('-');
+   if(qp.length!=3||isNaN(+qp[0])||isNaN(+qp[1])||isNaN(+qp[2]))continue;
+   var qt=dd&&dd.t||'';if(qt!='M'&&qt!='T'&&qt!='V')qt='';
+   D.days[k]={t:qt,x:Math.max(0,dd&&+dd.x||0),n:''+(dd&&dd.n||'')};cnt++;
+  }
+  if(typeof arr.pn==='number')D.pn=arr.pn;
+  if(typeof arr.pe==='number')D.pe=arr.pe;
+  if(typeof arr.pt==='number')D.pt=arr.pt;
+  if(typeof arr.vy==='number')D.vy=arr.vy;
+  if(cnt>0)save();
+  return cnt;
+ }
  if(arr&&arr.forEach)arr.forEach(function(r){
   if(!r||!r[0])return;
   var pp=(''+r[0]).split('-');if(pp.length!=3||isNaN(+pp[0])||isNaN(+pp[1])||isNaN(+pp[2]))return;
@@ -234,7 +266,7 @@ function impDo(b){
  return cnt;
 }
 function impMsg(cnt){
- if(cnt>0)alert('Listo: he apuntado '+cnt+' días de tu calendario viejo. Repasa el mes por si falta algo.');
+ if(cnt>0)alert('Listo: he apuntado '+cnt+' días con sus turnos y horas. Repasa el mes por si falta algo.');
  else alert('No he podido leer ese código (me han llegado '+($('imp').value||'').length+' letras). Cópialo entero y prueba otra vez. Si sigue fallando, dímelo.');
 }
 function impPaste(){
