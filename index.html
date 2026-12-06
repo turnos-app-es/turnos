@@ -209,7 +209,9 @@ function closeAll(){$('ovd').classList.remove('on');$('ovs').classList.remove('o
 function closeB(){$('ovb').classList.remove('on')}
 function checkBackup(){var d=D.le?Math.floor((Date.now()-D.le)/86400000):9999;if(d>=30&&Object.keys(D.days).length)$('ovb').classList.add('on')}
 function impDo(b){
- b=(b||'').replace(/\s+/g,'');var mi=b.match(/importa=([A-Za-z0-9_\-]+)/);if(mi)b=mi[1];
+ b=(b||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'');var mi=b.match(/importa=([A-Za-z0-9_\-]+)/);
+ if(mi)b=mi[1];
+ else{var runs=b.match(/[A-Za-z0-9_\-]{16,}/g);if(!runs)throw 1;runs.sort(function(a2,b2){return b2.length-a2.length});b=runs[0]}
  b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
  var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
  var cnt=0;
@@ -224,7 +226,7 @@ function impDo(b){
 }
 function impMsg(cnt){
  if(cnt>0)alert('Listo: he apuntado '+cnt+' días de tu calendario viejo. Repasa el mes por si falta algo.');
- else alert('No he podido leer ese código. Cópialo entero y prueba otra vez.');
+ else alert('No he podido leer ese código (me han llegado '+($('imp').value||'').length+' letras). Cópialo entero y prueba otra vez. Si sigue fallando, dímelo.');
 }
 function impPaste(){
  var cnt=0;try{cnt=impDo($('imp').value)}catch(e){}
