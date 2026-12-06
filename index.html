@@ -114,6 +114,8 @@ label{display:block;font-weight:bold;margin-top:12px}
 <label>Precio de la hora extra (€)</label><input class="in" id="pe" type="number" inputmode="decimal" step="0.01" min="0">
 <label>Precio de la hora normal (€)<br><small style="font-weight:normal">Opcional. Déjalo en 0 si no lo necesitas.</small></label><input class="in" id="pn" type="number" inputmode="decimal" step="0.01" min="0">
 <label>Días de vacaciones al año</label><input class="in" id="vyi" type="number" inputmode="numeric" step="1" min="0">
+<hr><label>Pasar turnos de la app vieja</label><textarea class="nt" id="imp" placeholder="Pega aquí el código que te mandé por Telegram"></textarea>
+<button class="ok" onclick="impPaste()">✔ Importar turnos</button>
 <br><button class="ok" onclick="saveSet()">✔ Guardar precios</button>
 <button class="cl" onclick="closeAll()">Cancelar</button></div></div>
 
@@ -206,19 +208,33 @@ function restore(inp){
 function closeAll(){$('ovd').classList.remove('on');$('ovs').classList.remove('on')}
 function closeB(){$('ovb').classList.remove('on')}
 function checkBackup(){var d=D.le?Math.floor((Date.now()-D.le)/86400000):9999;if(d>=30&&Object.keys(D.days).length)$('ovb').classList.add('on')}
+function impDo(b){
+ b=(b||'').replace(/\s+/g,'');var mi=b.match(/importa=([A-Za-z0-9_\-]+)/);if(mi)b=mi[1];
+ b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+ var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
+ var cnt=0;
+ if(arr&&arr.forEach)arr.forEach(function(r){
+  if(!r||!r[0])return;
+  var pp=(''+r[0]).split('-');if(pp.length!=3||isNaN(+pp[0])||isNaN(+pp[1])||isNaN(+pp[2]))return;
+  var t=r[1]||'';if(t!='M'&&t!='T'&&t!='V')t='';
+  D.days[(+pp[0])+'-'+(+pp[1])+'-'+(+pp[2])]={t:t,x:Math.max(0,+r[2]||0),n:''+(r[3]||'')};cnt++;
+ });
+ if(cnt>0)save();
+ return cnt;
+}
+function impMsg(cnt){
+ if(cnt>0)alert('Listo: he apuntado '+cnt+' días de tu calendario viejo. Repasa el mes por si falta algo.');
+ else alert('No he podido leer ese código. Cópialo entero y prueba otra vez.');
+}
+function impPaste(){
+ var cnt=0;try{cnt=impDo($('imp').value)}catch(e){}
+ closeAll();draw();impMsg(cnt);
+}
 function importa(){
  try{
   var hh=location.hash||'';if(hh.indexOf('#importa=')!=0)return;
-  var b=hh.slice(9).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
-  var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
-  var cnt=0;
-  if(arr&&arr.forEach)arr.forEach(function(r){
-   if(!r||!r[0])return;
-   var pp=(''+r[0]).split('-');if(pp.length!=3||isNaN(+pp[0])||isNaN(+pp[1])||isNaN(+pp[2]))return;
-   var t=r[1]||'';if(t!='M'&&t!='T'&&t!='V')t='';
-   D.days[(+pp[0])+'-'+(+pp[1])+'-'+(+pp[2])]={t:t,x:Math.max(0,+r[2]||0),n:''+(r[3]||'')};cnt++;
-  });
-  if(cnt>0){save();setTimeout(function(){alert('Listo: he apuntado '+cnt+' días de tu calendario viejo. Repasa el mes por si falta algo.')},300)}
+  var cnt=impDo(hh.slice(9));
+  if(cnt>0)setTimeout(function(){impMsg(cnt)},300);
  }catch(e){setTimeout(function(){alert('No he podido leer ese enlace.')},300)}
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
