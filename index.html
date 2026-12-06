@@ -67,6 +67,9 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .cl{background:#e5e5e5;width:100%;margin-top:8px}
 label{display:block;font-weight:bold;margin-top:12px}
 .in{width:100%;font-size:26px;padding:12px;border:3px solid #1e4e8c;border-radius:12px;margin-top:6px}
+.day.hg{background:linear-gradient(135deg,#6b717a,#3b3f46 55%,#565b63);border-color:#22252a}
+.day.hg .n,.day.hg .s,.day.hg .x,.day.hg .nn,.day.hg .p,.day.hg .hl{color:#fff}
+.day.hg.fe .n{color:#ffb3b3}
 </style></head><body>
 <header><h1>Mis Turnos</h1><button class="gear" onclick="openSet()">⚙ Precios</button></header>
 <div class="nav"><button onclick="mv(-1)" aria-label="Mes anterior">◀</button><div class="t" id="tit"></div><button onclick="mv(1)" aria-label="Mes siguiente">▶</button></div>
@@ -149,7 +152,7 @@ function draw(){
  var nf2=0,vn=vnums(y),vt=Object.keys(vn).length,t=new Date(),cm=0,ct=0,cl=0,cv=0,he=0;
  for(var d=1;d<=n;d++){
   var e=D.days[key(y,m,d)],c='day',s='',x='',p='';
-  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'';
+  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;if(/huelga/i.test(e.n||''))c+=' hg';s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'';
    if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
   var hv=HOL[key(y,m,d)]||HOLX[(m+1)+'-'+d],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){var ht='t'+hp[0].toLowerCase();c+=' fe f'+hp[0].toLowerCase();hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
