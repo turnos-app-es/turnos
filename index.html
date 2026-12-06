@@ -19,6 +19,9 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:0 6px}
 .dow{text-align:center;font-weight:bold;color:#555;font-size:15px;padding:4px 0}
 .day{background:#fff;border-radius:10px;min-height:62px;min-width:0;padding:4px 0;overflow:hidden;text-align:center;border:2px solid #dde;font-size:18px;position:relative}
+.day.ws{background:#eedcbd;border-color:#c9a86a}
+.day.wd{background:#bb8a58;border-color:#8a6238}
+.day.ws .n,.day.wd .n,.day.ws .s,.day.wd .s,.day.ws .x,.day.wd .x{color:#000}
 .day.empty{background:none;border:0}
 .day .n{font-weight:bold;font-size:18px}
 .day .s{font-size:11px;font-weight:bold;margin-top:2px}
@@ -26,7 +29,7 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .day.M{background:#ffe08a;border-color:#e0b000}
 .day.T{background:#a9d3ff;border-color:#4b92e0}
 .day.V{background:#ffb3b3;border-color:#d22}
-.day.L{background:#fff;border-color:#dde}
+.day.L{}
 .day .f{position:absolute;top:3px;left:4px;width:10px;height:10px;border-radius:50%;background:#d22}
 .day.fn{background:#bcd7f5;border-color:#2b6cb0}
 .day.fg{background:#c3e6c3;border-color:#2f9e44}
@@ -143,6 +146,7 @@ function draw(){
    if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
   var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){var ht='t'+hp[0].toLowerCase();c+=' fe f'+hp[0].toLowerCase();hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
+  var wd2=(first+d-1)%7;if(!hn2&&!(e&&(e.t=='M'||e.t=='T'||e.t=='V')))c+=wd2==5?' ws':wd2==6?' wd':'';
   if(t.getFullYear()==y&&t.getMonth()==m&&t.getDate()==d)c+=' hoy';
   h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div>'+hl+'<div class="x">'+x+'</div>'+p+fd+'</button>';
  }
