@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1e4e8c">
+<title>Mis Turnos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f2f4f8;color:#111;font-size:18px}
+header{background:#1e4e8c;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:22px;margin:0}
+button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14px;cursor:pointer}
+.gear{background:#fff;color:#1e4e8c;font-size:18px;font-weight:bold;padding:10px 14px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px}
+.nav button{background:#1e4e8c;color:#fff;width:64px;font-size:26px}
+.nav .t{font-size:24px;font-weight:bold;text-align:center;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:0 6px}
+.dow{text-align:center;font-weight:bold;color:#555;font-size:15px;padding:4px 0}
+.day{background:#fff;border-radius:10px;min-height:62px;min-width:0;padding:4px 0;overflow:hidden;text-align:center;border:2px solid #dde;font-size:18px;position:relative}
+.day.empty{background:none;border:0}
+.day .n{font-weight:bold;font-size:18px}
+.day .s{font-size:11px;font-weight:bold;margin-top:2px}
+.day .x{font-size:10px;color:#7a2b00;font-weight:bold}
+.day.M{background:#ffe08a;border-color:#e0b000}
+.day.T{background:#a9d3ff;border-color:#4b92e0}
+.day.V{background:#e1c8f5;border-color:#9b59d0}
+.day.L{background:#cfeccf;border-color:#6bb36b}
+.day .f{position:absolute;top:3px;left:4px;width:9px;height:9px;border-radius:50%;background:#d22}
+.day .f.cv{background:#fff;border:3px solid #d22;width:11px;height:11px;box-sizing:border-box}
+.day.fe .n{color:#c00}
+.day.hoy{outline:4px solid #d22;outline-offset:-2px}
+.leg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;font-size:15px}
+.leg span{padding:4px 10px;border-radius:8px;font-weight:bold}
+.card{background:#fff;margin:10px;border-radius:16px;padding:14px;box-shadow:0 1px 4px #0002}
+.card h2{margin:0 0 8px;font-size:22px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
+.row.big{font-size:24px;font-weight:bold;border:0;color:#0b5d1e;padding-top:12px}
+.help{margin:10px;padding:14px;background:#fffbe6;border-radius:14px;font-size:16px;line-height:1.4}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:5}
+.ov.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:16px;max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:22px}
+.opt{display:block;width:100%;margin-bottom:10px;font-weight:bold;font-size:22px;padding:18px;text-align:left}
+.oM{background:#ffe08a}.oT{background:#a9d3ff}.oV{background:#e1c8f5}.oL{background:#cfeccf}
+.opt.sel{outline:5px solid #1e4e8c}
+.ext{display:flex;align-items:center;gap:8px;margin:8px 0 14px}
+.ext button{background:#1e4e8c;color:#fff;width:70px;font-size:30px}
+.ext input{flex:1;min-width:0;font-size:28px;text-align:center;padding:12px;border:3px solid #1e4e8c;border-radius:12px}
+.nt{width:100%;font-size:22px;padding:12px;border:3px solid #1e4e8c;border-radius:12px;font-family:inherit;min-height:100px;margin:6px 0 14px}
+.day .p{font-size:13px;color:#1e4e8c;font-weight:bold;position:absolute;top:1px;right:3px}
+.day .nn{font-size:10px;color:#333;line-height:1.1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
+.bk{display:block;width:100%;margin-top:10px;font-weight:bold;font-size:21px;padding:18px;background:#1e4e8c;color:#fff}
+.bk.b2{background:#fff;color:#1e4e8c;border:3px solid #1e4e8c}
+.ok{background:#1e4e8c;color:#fff;width:100%;font-weight:bold;font-size:22px}
+.cl{background:#e5e5e5;width:100%;margin-top:8px}
+label{display:block;font-weight:bold;margin-top:12px}
+.in{width:100%;font-size:26px;padding:12px;border:3px solid #1e4e8c;border-radius:12px;margin-top:6px}
+</style></head><body>
+<header><h1>Mis Turnos</h1><button class="gear" onclick="openSet()">⚙ Precios</button></header>
+<div class="nav"><button onclick="mv(-1)" aria-label="Mes anterior">◀</button><div class="t" id="tit"></div><button onclick="mv(1)" aria-label="Mes siguiente">▶</button></div>
+<div class="grid" id="g"></div>
+<div class="leg"><span style="background:#ffe08a">M = Mañana 7-15</span><span style="background:#a9d3ff">T = Tarde 14-22</span><span style="background:#cfeccf">L = Libre</span><span style="background:#e1c8f5">V = Vacaciones</span><span style="background:#fff;border:2px solid #d22;color:#c00">● Festivo</span><span style="background:#fff;border:2px solid #d22;color:#c00">○ Convenio</span></div>
+<div class="card"><h2>Resumen de <span id="mes"></span></h2>
+<div class="row"><span>Días de Mañana</span><b id="dm">0</b></div>
+<div class="row"><span>Días de Tarde</span><b id="dt">0</b></div>
+<div class="row"><span>Días libres</span><b id="dl">0</b></div>
+<div class="row"><span>Festivos del mes</span><b id="fm">0</b></div>
+<div class="row"><span>Días de vacaciones</span><b id="dv">0</b></div>
+<div class="row"><span>Vacaciones usadas en <span id="yy"></span></span><b id="vu"></b></div>
+<div class="row"><span>Vacaciones que te quedan</span><b id="vq"></b></div>
+<div class="row"><span>Horas normales</span><b id="hn">0</b></div>
+<div class="row"><span>Horas extra</span><b id="he">0</b></div>
+<div class="row" id="rn"><span>Dinero horas normales</span><b id="en">0</b></div>
+<div class="row"><span>Dinero horas extra</span><b id="ee">0</b></div>
+<div class="row big"><span>TOTAL</span><span id="tot">0</span></div></div>
+<div class="card"><h2>Copia de seguridad</h2>
+<button class="bk" onclick="backup()">Descargar copia de seguridad</button>
+<button class="bk b2" onclick="$('rf').click()">Restaurar copia</button>
+<input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="restore(this)">
+<p style="font-size:16px;margin:12px 0 0;line-height:1.4">Guarda el archivo en Google Drive o envíatelo por correo. Si cambias de móvil o se borran los datos, lo restauras aquí.</p></div>
+<div class="help"><b>Ayuda:</b> toca un día para poner el turno y las horas extra. Con ⚙ Precios cambias lo que cobras por hora. Todo lo que apuntas se guarda solo en tu móvil. No se envía a nadie ni sale a internet. Si borras los datos del navegador, se pierde.</div>
+
+<div class="ov" id="ovd"><div class="sheet"><h3 id="dt2"></h3><div id="hday" style="color:#c00;font-weight:bold;margin:-6px 0 10px"></div>
+<button class="opt oM" onclick="pick('M')" id="bM">Mañana (7:00 - 15:00)</button>
+<button class="opt oT" onclick="pick('T')" id="bT">Tarde (14:00 - 22:00)</button>
+<button class="opt oV" onclick="pick('V')" id="bV">Vacaciones</button>
+<button class="opt oL" onclick="pick('L')" id="bL">Libre</button>
+<label>Horas extra de este día</label>
+<div class="ext"><button onclick="st(-0.5)">−</button><input id="xin" type="number" inputmode="decimal" step="0.5" min="0" value="0"><button onclick="st(0.5)">+</button></div>
+<label>Nota de este día (opcional)</label><textarea class="nt" id="nin" placeholder="Ej: médico, salí antes, pedir justificante"></textarea>
+<button class="ok" onclick="saveDay()">✔ Guardar</button>
+<button class="cl" onclick="clearDay()">Borrar este día</button>
+<button class="cl" onclick="closeAll()">Cancelar</button></div></div>
+
+<div class="ov" id="ovs"><div class="sheet"><h3>Ajustes</h3>
+<label>Precio de la hora extra (€)</label><input class="in" id="pe" type="number" inputmode="decimal" step="0.01" min="0">
+<label>Precio de la hora normal (€)<br><small style="font-weight:normal">Opcional. Déjalo en 0 si no lo necesitas.</small></label><input class="in" id="pn" type="number" inputmode="decimal" step="0.01" min="0">
+<label>Días de vacaciones al año</label><input class="in" id="vyi" type="number" inputmode="numeric" step="1" min="0">
+<br><button class="ok" onclick="saveSet()">✔ Guardar precios</button>
+<button class="cl" onclick="closeAll()">Cancelar</button></div></div>
+
+<script>
+var HOL={"2026-1-1": "Año Nuevo", "2026-1-6": "Reyes", "2026-3-19": "San José", "2026-4-2": "Jueves Santo", "2026-4-3": "Viernes Santo", "2026-5-1": "Día del Trabajo", "2026-6-24": "San Juan", "2026-3-28": "La Reconquista (Vigo)", "2026-8-17": "San Roque (Vigo)", "2026-7-25": "Día de Galicia", "2026-8-15": "Asunción", "2026-10-12": "Fiesta Nacional", "2026-12-8": "Inmaculada", "2026-12-25": "Navidad", "2027-1-1": "Año Nuevo", "2027-1-6": "Reyes", "2027-3-19": "San José", "2027-3-25": "Jueves Santo", "2027-3-26": "Viernes Santo", "2027-5-1": "Día del Trabajo", "2027-5-17": "Día de las Letras Gallegas", "2027-3-29": "La Reconquista (Vigo)", "2027-8-16": "San Roque (Vigo)", "2027-10-12": "Fiesta Nacional", "2027-11-1": "Todos los Santos", "2027-12-6": "Constitución", "2027-12-8": "Inmaculada", "2027-12-25": "Navidad", "2026-12-24": "Festivo de convenio", "2026-12-31": "Festivo de convenio", "2027-12-24": "Festivo de convenio", "2027-12-31": "Festivo de convenio"};
+var K='turnos_v1',D=JSON.parse(localStorage.getItem(K)||'null')||{days:{},pn:0,pe:0,vy:28};
+var cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+var selKey=null,selType=null;
+if(!D.vy&&D.vy!==0)D.vy=28;
+function vnums(y){var a=[];for(var k in D.days){var p=k.split('-');if(+p[0]==y&&D.days[k].t=='V')a.push([+p[1],+p[2],k])}a.sort(function(u,v){return u[0]-v[0]||u[1]-v[1]});var o={};a.forEach(function(e,i){o[e[2]]=i+1});return o}
+function save(){localStorage.setItem(K,JSON.stringify(D))}
+function $(i){return document.getElementById(i)}
+function key(y,m,d){return y+'-'+(m+1)+'-'+d}
+var MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function eur(v){return v.toFixed(2).replace('.',',')+' €'}
+function nf(v){return String(Math.round(v*100)/100).replace('.',',')}
+function mv(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()}
+function draw(){
+ var y=cur.getFullYear(),m=cur.getMonth();
+ $('tit').textContent=MN[m]+' '+y;$('mes').textContent=MN[m];$('yy').textContent=y;
+ var h='';['L','M','X','J','V','S','D'].forEach(function(d){h+='<div class="dow">'+d+'</div>'});
+ var first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ for(var i=0;i<first;i++)h+='<div class="day empty"></div>';
+ var nf2=0,vn=vnums(y),vt=Object.keys(vn).length,t=new Date(),cm=0,ct=0,cl=0,cv=0,he=0;
+ for(var d=1;d<=n;d++){
+  var e=D.days[key(y,m,d)],c='day',s='',x='',p='';
+  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vac. '+vn[key(y,m,d)]:'Libre';
+   if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
+   if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
+  var hn2=HOL[key(y,m,d)],fd='';if(hn2){c+=' fe';fd='<span class="f'+(hn2=='Festivo de convenio'?' cv':'')+'"></span>';nf2++}
+  if(t.getFullYear()==y&&t.getMonth()==m&&t.getDate()==d)c+=' hoy';
+  h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div><div class="x">'+x+'</div>'+p+fd+'</button>';
+ }
+ $('g').innerHTML=h;
+ var hn=(cm+ct)*8;
+ $('dm').textContent=cm;$('dt').textContent=ct;$('dl').textContent=cl;$('dv').textContent=cv;$('fm').textContent=nf2;$('vu').textContent=vt+' de '+D.vy;$('vq').textContent=Math.max(0,D.vy-vt);
+ $('hn').textContent=nf(hn)+' h';$('he').textContent=nf(he)+' h';
+ var en=hn*D.pn,ee=he*D.pe;
+ $('rn').style.display=D.pn>0?'flex':'none';$('en').textContent=eur(en);$('ee').textContent=eur(ee);$('tot').textContent=eur(en+ee);
+}
+function openDay(d){
+ selKey=key(cur.getFullYear(),cur.getMonth(),d);
+ var e=D.days[selKey]||{t:null,x:0};selType=e.t;
+ var tt=DN[new Date(cur.getFullYear(),cur.getMonth(),d).getDay()]+' '+d+' de '+MN[cur.getMonth()];$('dt2').textContent=tt.charAt(0).toUpperCase()+tt.slice(1);$('hday').textContent=HOL[selKey]?(HOL[selKey].indexOf('Festivo')==0?HOL[selKey]:'Festivo: '+HOL[selKey]):'';
+ $('xin').value=e.x||0;$('nin').value=e.n||'';mark();$('ovd').classList.add('on');
+}
+function mark(){['M','T','V','L'].forEach(function(k){$('b'+k).classList.toggle('sel',selType==k)})}
+function pick(t){selType=t;mark()}
+function st(v){var x=parseFloat(($('xin').value||'0').replace(',','.'))||0;x=Math.max(0,x+v);$('xin').value=x}
+function saveDay(){
+ var x=Math.max(0,parseFloat(($('xin').value||'0').replace(',','.'))||0);
+ var n=$('nin').value.trim();
+ if(!selType&&x>0)selType='L';
+ if(selType||n)D.days[selKey]={t:selType||'',x:x,n:n};
+ save();closeAll();draw();
+}
+function clearDay(){delete D.days[selKey];save();closeAll();draw()}
+function openSet(){$('pn').value=D.pn||'';$('pe').value=D.pe||'';$('vyi').value=D.vy;$('ovs').classList.add('on')}
+function saveSet(){
+ D.pn=Math.max(0,parseFloat(($('pn').value||'0').replace(',','.'))||0);
+ D.pe=Math.max(0,parseFloat(($('pe').value||'0').replace(',','.'))||0);
+ var v=parseInt($('vyi').value);D.vy=isNaN(v)?28:Math.max(0,v);
+ save();closeAll();draw();
+}
+function backup(){
+ var d=new Date(),p=function(n){return(n<10?'0':'')+n};
+ var name='turnos-copia-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
+ var b=new Blob([JSON.stringify(D)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+ alert('Copia guardada: '+name+'\nBúscala en Descargas.');
+}
+function restore(inp){
+ var f=inp.files[0];if(!f)return;
+ var fr=new FileReader();
+ fr.onload=function(){
+  try{var o=JSON.parse(fr.result);if(!o||typeof o.days!=='object')throw 1;
+   if(!confirm('Esto sustituye todo lo que tienes ahora por la copia. ¿Seguro?')){inp.value='';return}
+   D={days:o.days,pn:+o.pn||0,pe:+o.pe||0,vy:(o.vy===undefined?28:+o.vy)};
+   save();draw();alert('Copia restaurada.');
+  }catch(e){alert('Ese archivo no es una copia de Turnos.')}
+  inp.value='';
+ };
+ fr.readAsText(f);
+}
+function closeAll(){$('ovd').classList.remove('on');$('ovs').classList.remove('on')}
+draw();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js');
+</script></body></html>
