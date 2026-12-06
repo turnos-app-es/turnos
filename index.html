@@ -28,11 +28,11 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .day.V{background:#ffb3b3;border-color:#d22}
 .day.L{background:#fff;border-color:#dde}
 .day .f{position:absolute;top:3px;left:4px;width:10px;height:10px;border-radius:50%;background:#d22}
-.day .f.g{background:#1e6fd9}
-.day .f.l{background:#1a9e4b}
-.day .f.c{background:#8e44ad}
+.day .f.tg{background:#1e6fd9}
+.day .f.tl{background:#1a9e4b}
+.day .f.tc{background:#8e44ad}
 .hl{font-size:9px;font-weight:bold;line-height:1.1;margin-top:1px;overflow:hidden}
-.hl.n{color:#d22}.hl.g{color:#1e6fd9}.hl.l{color:#1a9e4b}.hl.c{color:#8e44ad}
+.hl.tn{color:#d22}.hl.tg{color:#1e6fd9}.hl.tl{color:#1a9e4b}.hl.tc{color:#8e44ad}
 .day.V .s{font-size:9px;line-height:1.1}
 .day.fe .n{color:#c00}
 .day.hoy{outline:4px solid #d22;outline-offset:-2px}
@@ -141,7 +141,7 @@ function draw(){
   if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'Libre';
    if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
-  var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){c+=' fe';var ht=hp[0].toLowerCase();fd='<span class="f '+ht+'"></span>';hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
+  var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){c+=' fe';var ht='t'+hp[0].toLowerCase();fd='<span class="f '+ht+'"></span>';hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
   if(t.getFullYear()==y&&t.getMonth()==m&&t.getDate()==d)c+=' hoy';
   h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div>'+hl+'<div class="x">'+x+'</div>'+p+fd+'</button>';
  }
