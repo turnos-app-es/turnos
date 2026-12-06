@@ -214,10 +214,11 @@ function muestraCodigo(c){
 }
 function otroMovil(){
  if(!Object.keys(D.days).length){alert('Aún no tienes turnos apuntados.');return}
- var c=codigoDatos();
- var aviso=function(){alert('Código copiado.\n\nAhora pégalo en un mensaje de Telegram (por ejemplo en este chat) y ábrelo desde el móvil nuevo.\n\nEn el móvil nuevo: abre la app, toca en ⚙ Precios, pega el código en la casilla y toca en "Importar turnos".')};
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(aviso,function(){muestraCodigo(c)});
- else muestraCodigo(c);
+ codigoZ().then(function(c){
+  var aviso=function(){alert('Código copiado.\n\nAhora pégalo en un mensaje de Telegram (por ejemplo en este chat) y ábrelo desde el móvil nuevo.\n\nEn el móvil nuevo: abre la app, toca en ⚙ Precios, pega el código en la casilla y toca en "Importar turnos".')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(aviso,function(){muestraCodigo(c)});
+  else muestraCodigo(c);
+ });
 }
 function restore(inp){
  var f=inp.files[0];if(!f)return;
@@ -235,12 +236,31 @@ function restore(inp){
 function closeAll(){$('ovd').classList.remove('on');$('ovs').classList.remove('on')}
 function closeB(){$('ovb').classList.remove('on')}
 function checkBackup(){var d=D.le?Math.floor((Date.now()-D.le)/86400000):9999;if(d>=30&&Object.keys(D.days).length)$('ovb').classList.add('on')}
-function impDo(b){
+function impClean(b){
  b=(b||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'');var mi=b.match(/importa=([A-Za-z0-9_\-]+)/);
  if(mi)b=mi[1];
  else{var runs=b.match(/[A-Za-z0-9_\-]{16,}/g);if(!runs)throw 1;runs.sort(function(a2,b2){return b2.length-a2.length});b=runs[0]}
- b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
- var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
+ return b;
+}
+function impB(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})}
+function impDo(b){return impApply(JSON.parse(new TextDecoder().decode(impB(impClean(b)))))}
+function impDoA(v){
+ return new Promise(function(ok,no){
+  var b=impClean(v);
+  if(b.indexOf('Z1')!=0){ok(impDo(v));return}
+  if(!window.DecompressionStream){no();return}
+  new Response(new Blob([impB(b.slice(2))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function(ab){ok(impApply(JSON.parse(new TextDecoder().decode(ab))))},no);
+ });
+}
+function codigoZ(){
+ var s=JSON.stringify({days:D.days,pn:D.pn||0,pe:D.pe||0,pt:D.pt,vy:D.vy});
+ if(!window.CompressionStream)return Promise.resolve(codigoDatos());
+ return new Response(new Blob([new TextEncoder().encode(s)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function(ab){
+  var u=new Uint8Array(ab),t='',i;for(i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);
+  return 'Z1'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ });
+}
+function impApply(arr){
  var cnt=0;
  if(arr&&arr.days){
   for(var k in arr.days){
@@ -270,15 +290,12 @@ function impMsg(cnt){
  else alert('No he podido leer ese código (me han llegado '+($('imp').value||'').length+' letras). Cópialo entero y prueba otra vez. Si sigue fallando, dímelo.');
 }
 function impPaste(){
- var cnt=0;try{cnt=impDo($('imp').value)}catch(e){}
- closeAll();draw();impMsg(cnt);
+ var v=$('imp').value;closeAll();
+ impDoA(v).then(function(c){draw();impMsg(c)},function(){draw();impMsg(0)});
 }
 function importa(){
- try{
-  var hh=location.hash||'';if(hh.indexOf('#importa=')!=0)return;
-  var cnt=impDo(hh.slice(9));
-  if(cnt>0)setTimeout(function(){impMsg(cnt)},300);
- }catch(e){setTimeout(function(){alert('No he podido leer ese enlace.')},300)}
+ var hh=location.hash||'';if(hh.indexOf('#importa=')!=0)return;
+ impDoA(hh.slice(9)).then(function(cnt){draw();if(cnt>0)setTimeout(function(){impMsg(cnt)},300)},function(){setTimeout(function(){alert('No he podido leer ese enlace.')},300)});
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
 importa();draw();checkBackup();
