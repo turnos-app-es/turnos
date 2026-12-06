@@ -31,6 +31,9 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .day .f.g{background:#1e6fd9}
 .day .f.l{background:#1a9e4b}
 .day .f.c{background:#8e44ad}
+.hl{font-size:9px;font-weight:bold;line-height:1.1;margin-top:1px;overflow:hidden}
+.hl.n{color:#d22}.hl.g{color:#1e6fd9}.hl.l{color:#1a9e4b}.hl.c{color:#8e44ad}
+.day.V .s{font-size:9px;line-height:1.1}
 .day.fe .n{color:#c00}
 .day.hoy{outline:4px solid #d22;outline-offset:-2px}
 .leg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;font-size:15px}
@@ -112,7 +115,7 @@ label{display:block;font-weight:bold;margin-top:12px}
 <button class="cl" onclick="closeAll()">Cancelar</button></div></div>
 
 <script>
-var HOL={"2026-1-1": "N|Año Nuevo", "2026-1-6": "N|Reyes", "2026-3-19": "G|San José", "2026-4-2": "G|Jueves Santo", "2026-4-3": "N|Viernes Santo", "2026-5-1": "N|Día del Trabajo", "2026-6-24": "G|San Juan", "2026-7-25": "G|Día de Galicia", "2026-8-15": "N|Asunción", "2026-10-12": "N|Fiesta Nacional", "2026-12-8": "N|Inmaculada", "2026-12-25": "N|Navidad", "2026-3-28": "L|La Reconquista (Vigo)", "2026-8-17": "L|San Roque (Vigo)", "2027-1-1": "N|Año Nuevo", "2027-1-6": "N|Reyes", "2027-3-19": "G|San José", "2027-3-25": "G|Jueves Santo", "2027-3-26": "N|Viernes Santo", "2027-5-1": "N|Día del Trabajo", "2027-5-17": "G|Día de las Letras Gallegas", "2027-10-12": "N|Fiesta Nacional", "2027-11-1": "N|Todos los Santos", "2027-12-6": "N|Constitución", "2027-12-8": "N|Inmaculada", "2027-12-25": "N|Navidad", "2027-3-29": "L|La Reconquista (Vigo)", "2027-8-16": "L|San Roque (Vigo)", "2026-12-24": "C|Festivo de convenio", "2026-12-31": "C|Festivo de convenio", "2027-12-24": "C|Festivo de convenio", "2027-12-31": "C|Festivo de convenio"};
+var HOL={"2026-1-1": "N|Año Nuevo|Año Nuevo", "2026-1-6": "N|Reyes|Reyes", "2026-3-19": "G|San José|San José", "2026-4-2": "G|Jueves Santo|Juev. Santo", "2026-4-3": "N|Viernes Santo|Vier. Santo", "2026-5-1": "N|Día del Trabajo|Trabajo", "2026-6-24": "G|San Juan|San Juan", "2026-7-25": "G|Día de Galicia|Galicia", "2026-8-15": "N|Asunción|Asunción", "2026-10-12": "N|Fiesta Nacional|Nacional", "2026-12-8": "N|Inmaculada|Inmaculada", "2026-12-25": "N|Navidad|Navidad", "2026-3-28": "L|La Reconquista (Vigo)|Reconquista", "2026-8-17": "L|San Roque (Vigo)|San Roque", "2027-1-1": "N|Año Nuevo|Año Nuevo", "2027-1-6": "N|Reyes|Reyes", "2027-3-19": "G|San José|San José", "2027-3-25": "G|Jueves Santo|Juev. Santo", "2027-3-26": "N|Viernes Santo|Vier. Santo", "2027-5-1": "N|Día del Trabajo|Trabajo", "2027-5-17": "G|Día de las Letras Gallegas|Letras", "2027-10-12": "N|Fiesta Nacional|Nacional", "2027-11-1": "N|Todos los Santos|Todos Santos", "2027-12-6": "N|Constitución|Constitución", "2027-12-8": "N|Inmaculada|Inmaculada", "2027-12-25": "N|Navidad|Navidad", "2027-3-29": "L|La Reconquista (Vigo)|Reconquista", "2027-8-16": "L|San Roque (Vigo)|San Roque", "2026-12-24": "C|Festivo de convenio|Convenio", "2026-12-31": "C|Festivo de convenio|Convenio", "2027-12-24": "C|Festivo de convenio|Convenio", "2027-12-31": "C|Festivo de convenio|Convenio"};
 var K='turnos_v1',D=JSON.parse(localStorage.getItem(K)||'null')||{days:{},pn:0,pe:0,vy:28};
 var cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 var selKey=null,selType=null;
@@ -135,12 +138,12 @@ function draw(){
  var nf2=0,vn=vnums(y),vt=Object.keys(vn).length,t=new Date(),cm=0,ct=0,cl=0,cv=0,he=0;
  for(var d=1;d<=n;d++){
   var e=D.days[key(y,m,d)],c='day',s='',x='',p='';
-  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vac. '+vn[key(y,m,d)]:'Libre';
+  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'Libre';
    if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
-  var hv=HOL[key(y,m,d)],hn2=hv?hv.slice(2):null,fd='';if(hn2){c+=' fe';fd='<span class="f '+hv.charAt(0).toLowerCase()+'"></span>';nf2++}
+  var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){c+=' fe';var ht=hp[0].toLowerCase();fd='<span class="f '+ht+'"></span>';hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
   if(t.getFullYear()==y&&t.getMonth()==m&&t.getDate()==d)c+=' hoy';
-  h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div><div class="x">'+x+'</div>'+p+fd+'</button>';
+  h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div>'+hl+'<div class="x">'+x+'</div>'+p+fd+'</button>';
  }
  $('g').innerHTML=h;
  var hn=(cm+ct)*8;
@@ -152,7 +155,7 @@ function draw(){
 function openDay(d){
  selKey=key(cur.getFullYear(),cur.getMonth(),d);
  var e=D.days[selKey]||{t:null,x:0};selType=e.t;
- var tt=DN[new Date(cur.getFullYear(),cur.getMonth(),d).getDay()]+' '+d+' de '+MN[cur.getMonth()];$('dt2').textContent=tt.charAt(0).toUpperCase()+tt.slice(1);var hv2=HOL[selKey],hn3=hv2?hv2.slice(2):'';$('hday').textContent=hn3?(hn3.indexOf('Festivo')==0?hn3:'Festivo: '+hn3):'';
+ var tt=DN[new Date(cur.getFullYear(),cur.getMonth(),d).getDay()]+' '+d+' de '+MN[cur.getMonth()];$('dt2').textContent=tt.charAt(0).toUpperCase()+tt.slice(1);var hv2=HOL[selKey],hn3=hv2?hv2.split('|')[1]:'';$('hday').textContent=hn3?(hn3.indexOf('Festivo')==0?hn3:'Festivo: '+hn3):'';
  $('xin').value=e.x||0;$('nin').value=e.n||'';mark();$('ovd').classList.add('on');
 }
 function mark(){['M','T','V','L'].forEach(function(k){$('b'+k).classList.toggle('sel',selType==k)})}
