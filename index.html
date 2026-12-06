@@ -253,7 +253,7 @@ function impDo(b){
   if(typeof arr.pe==='number')D.pe=arr.pe;
   if(typeof arr.pt==='number')D.pt=arr.pt;
   if(typeof arr.vy==='number')D.vy=arr.vy;
-  if(cnt>0)save();
+  if(cnt>0){D.le=Date.now();save()}
   return cnt;
  }
  if(arr&&arr.forEach)arr.forEach(function(r){
