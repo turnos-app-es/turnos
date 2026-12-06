@@ -28,11 +28,12 @@ button{font-family:inherit;font-size:20px;border:0;border-radius:14px;padding:14
 .day.V{background:#ffb3b3;border-color:#d22}
 .day.L{background:#fff;border-color:#dde}
 .day .f{position:absolute;top:3px;left:4px;width:10px;height:10px;border-radius:50%;background:#d22}
-.day .f.tg{background:#1e6fd9}
-.day .f.tl{background:#1a9e4b}
-.day .f.tc{background:#8e44ad}
+.day.fn{background:#bcd7f5;border-color:#2b6cb0}
+.day.fg{background:#c3e6c3;border-color:#2f9e44}
+.day.fl{background:#dcdcdc;border-color:#999}
+.day.fc{background:#e1c8f5;border-color:#9b59d0}
 .hl{font-size:9px;font-weight:bold;line-height:1.1;margin-top:1px;overflow:hidden}
-.hl.tn{color:#d22}.hl.tg{color:#1e6fd9}.hl.tl{color:#1a9e4b}.hl.tc{color:#8e44ad}
+.hl.tn{color:#1a4e8a}.hl.tg{color:#1b6e2f}.hl.tl{color:#555}.hl.tc{color:#6b2fa0}
 .day.V .s{font-size:9px;line-height:1.1}
 .day.fe .n{color:#c00}
 .day.hoy{outline:4px solid #d22;outline-offset:-2px}
@@ -67,7 +68,7 @@ label{display:block;font-weight:bold;margin-top:12px}
 <div class="nav"><button onclick="mv(-1)" aria-label="Mes anterior">◀</button><div class="t" id="tit"></div><button onclick="mv(1)" aria-label="Mes siguiente">▶</button></div>
 <div class="grid" id="g"></div>
 <div class="leg"><span style="background:#ffe08a">M = Mañana 7-15</span><span style="background:#a9d3ff">T = Tarde 14-22</span><span style="background:#fff;border:2px solid #dde">L = Libre</span><span style="background:#ffb3b3">V = Vacaciones</span></div>
-<div class="leg"><span style="background:#fff;border:2px solid #d22;color:#d22">● Nacional</span><span style="background:#fff;border:2px solid #1e6fd9;color:#1e6fd9">● Galicia</span><span style="background:#fff;border:2px solid #1a9e4b;color:#1a9e4b">● Vigo</span><span style="background:#fff;border:2px solid #8e44ad;color:#8e44ad">● Convenio</span></div>
+<div class="leg"><span style="background:#bcd7f5;border:2px solid #2b6cb0;color:#1a4e8a">Nacional</span><span style="background:#c3e6c3;border:2px solid #2f9e44;color:#1b6e2f">Galicia</span><span style="background:#dcdcdc;border:2px solid #999;color:#444">Vigo</span><span style="background:#e1c8f5;border:2px solid #9b59d0;color:#6b2fa0">Convenio</span></div>
 <div class="card"><h2>Resumen de <span id="mes"></span></h2>
 <div class="row"><span>Días de Mañana</span><b id="dm">0</b></div>
 <div class="row"><span>Días de Tarde</span><b id="dt">0</b></div>
@@ -141,7 +142,7 @@ function draw(){
   if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'Libre';
    if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
-  var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){c+=' fe';var ht='t'+hp[0].toLowerCase();fd='<span class="f '+ht+'"></span>';hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
+  var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){var ht='t'+hp[0].toLowerCase();c+=' fe f'+hp[0].toLowerCase();hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
   if(t.getFullYear()==y&&t.getMonth()==m&&t.getDate()==d)c+=' hoy';
   h+='<button class="'+c+'" onclick="openDay('+d+')"><div class="n">'+d+'</div><div class="s">'+s+'</div>'+hl+'<div class="x">'+x+'</div>'+p+fd+'</button>';
  }
