@@ -204,6 +204,22 @@ function restore(inp){
 function closeAll(){$('ovd').classList.remove('on');$('ovs').classList.remove('on')}
 function closeB(){$('ovb').classList.remove('on')}
 function checkBackup(){var d=D.le?Math.floor((Date.now()-D.le)/86400000):9999;if(d>=30&&Object.keys(D.days).length)$('ovb').classList.add('on')}
-draw();checkBackup();
+function importa(){
+ try{
+  var hh=location.hash||'';if(hh.indexOf('#importa=')!=0)return;
+  var b=hh.slice(9).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  var arr=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)})));
+  var cnt=0;
+  if(arr&&arr.forEach)arr.forEach(function(r){
+   if(!r||!r[0])return;
+   var pp=(''+r[0]).split('-');if(pp.length!=3||isNaN(+pp[0])||isNaN(+pp[1])||isNaN(+pp[2]))return;
+   var t=r[1]||'';if(t!='M'&&t!='T'&&t!='V')t='';
+   D.days[(+pp[0])+'-'+(+pp[1])+'-'+(+pp[2])]={t:t,x:Math.max(0,+r[2]||0),n:''+(r[3]||'')};cnt++;
+  });
+  if(cnt>0){save();setTimeout(function(){alert('Listo: he apuntado '+cnt+' días de tu calendario viejo. Repasa el mes por si falta algo.')},300)}
+ }catch(e){setTimeout(function(){alert('No he podido leer ese enlace.')},300)}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+importa();draw();checkBackup();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js');
 </script></body></html>
