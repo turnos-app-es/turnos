@@ -70,12 +70,11 @@ label{display:block;font-weight:bold;margin-top:12px}
 <header><h1>Mis Turnos</h1><button class="gear" onclick="openSet()">⚙ Precios</button></header>
 <div class="nav"><button onclick="mv(-1)" aria-label="Mes anterior">◀</button><div class="t" id="tit"></div><button onclick="mv(1)" aria-label="Mes siguiente">▶</button></div>
 <div class="grid" id="g"></div>
-<div class="leg"><span style="background:#ffe08a">M = Mañana 7-15</span><span style="background:#a9d3ff">T = Tarde 14-22</span><span style="background:#fff;border:2px solid #dde">L = Libre</span><span style="background:#ffb3b3">V = Vacaciones</span></div>
+<div class="leg"><span style="background:#ffe08a">M = Mañana 7-15</span><span style="background:#a9d3ff">T = Tarde 14-22</span><span style="background:#ffb3b3">V = Vacaciones</span></div>
 <div class="leg"><span style="background:#bcd7f5;border:2px solid #2b6cb0;color:#1a4e8a">Nacional</span><span style="background:#c3e6c3;border:2px solid #2f9e44;color:#1b6e2f">Galicia</span><span style="background:#dcdcdc;border:2px solid #999;color:#444">Vigo</span><span style="background:#e1c8f5;border:2px solid #9b59d0;color:#6b2fa0">Convenio</span></div>
 <div class="card"><h2>Resumen de <span id="mes"></span></h2>
 <div class="row"><span>Días de Mañana</span><b id="dm">0</b></div>
 <div class="row"><span>Días de Tarde</span><b id="dt">0</b></div>
-<div class="row"><span>Días libres</span><b id="dl">0</b></div>
 <div class="row"><span>Festivos del mes</span><b id="fm">0</b></div>
 <div class="row"><span>Días de vacaciones</span><b id="dv">0</b></div>
 <div class="row"><span>Vacaciones usadas en <span id="yy"></span></span><b id="vu"></b></div>
@@ -103,7 +102,6 @@ label{display:block;font-weight:bold;margin-top:12px}
 <button class="opt oM" onclick="pick('M')" id="bM">Mañana (7:00 - 15:00)</button>
 <button class="opt oT" onclick="pick('T')" id="bT">Tarde (14:00 - 22:00)</button>
 <button class="opt oV" onclick="pick('V')" id="bV">Vacaciones</button>
-<button class="opt oL" onclick="pick('L')" id="bL">Libre</button>
 <label>Horas extra de este día</label>
 <div class="ext"><button onclick="st(-0.5)">−</button><input id="xin" type="number" inputmode="decimal" step="0.5" min="0" value="0"><button onclick="st(0.5)">+</button></div>
 <label>Nota de este día (opcional)</label><textarea class="nt" id="nin" placeholder="Ej: médico, salí antes, pedir justificante"></textarea>
@@ -142,8 +140,8 @@ function draw(){
  var nf2=0,vn=vnums(y),vt=Object.keys(vn).length,t=new Date(),cm=0,ct=0,cl=0,cv=0,he=0;
  for(var d=1;d<=n;d++){
   var e=D.days[key(y,m,d)],c='day',s='',x='',p='';
-  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'Libre';
-   if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='L')cl++;if(e.t=='V')cv++;
+  if(e){if(e.n)p='<span class="p">✎</span><div class="nn">'+e.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';c+=' '+e.t;s=e.t=='M'?'Mañana':e.t=='T'?'Tarde':e.t=='V'?'Vacaciones '+vn[key(y,m,d)]:'';
+   if(e.t=='M')cm++;if(e.t=='T')ct++;if(e.t=='V')cv++;
    if(e.x>0){x='+'+nf(e.x)+'h extra';he+=e.x}}
   var hv=HOL[key(y,m,d)],hp=hv?hv.split('|'):null,hn2=hp?hp[1]:null,fd='',hl='';if(hn2){var ht='t'+hp[0].toLowerCase();c+=' fe f'+hp[0].toLowerCase();hl='<div class="hl '+ht+'">'+hp[2]+'</div>';nf2++}
   var wd2=(first+d-1)%7;if(!hn2&&!(e&&(e.t=='M'||e.t=='T'||e.t=='V')))c+=wd2==5?' ws':wd2==6?' wd':'';
@@ -152,7 +150,7 @@ function draw(){
  }
  $('g').innerHTML=h;
  var hn=(cm+ct)*8;
- $('dm').textContent=cm;$('dt').textContent=ct;$('dl').textContent=cl;$('dv').textContent=cv;$('fm').textContent=nf2;$('vu').textContent=vt+' de '+D.vy;$('vq').textContent=Math.max(0,D.vy-vt);
+ $('dm').textContent=cm;$('dt').textContent=ct;$('dv').textContent=cv;$('fm').textContent=nf2;$('vu').textContent=vt+' de '+D.vy;$('vq').textContent=Math.max(0,D.vy-vt);
  $('hn').textContent=nf(hn)+' h';$('he').textContent=nf(he)+' h';
  var en=hn*D.pn,ee=he*D.pe;
  $('rn').style.display=D.pn>0?'flex':'none';$('en').textContent=eur(en);$('ee').textContent=eur(ee);$('tot').textContent=eur(en+ee);
@@ -163,13 +161,12 @@ function openDay(d){
  var tt=DN[new Date(cur.getFullYear(),cur.getMonth(),d).getDay()]+' '+d+' de '+MN[cur.getMonth()];$('dt2').textContent=tt.charAt(0).toUpperCase()+tt.slice(1);var hv2=HOL[selKey],hn3=hv2?hv2.split('|')[1]:'';$('hday').textContent=hn3?(hn3.indexOf('Festivo')==0?hn3:'Festivo: '+hn3):'';
  $('xin').value=e.x||0;$('nin').value=e.n||'';mark();$('ovd').classList.add('on');
 }
-function mark(){['M','T','V','L'].forEach(function(k){$('b'+k).classList.toggle('sel',selType==k)})}
+function mark(){['M','T','V'].forEach(function(k){$('b'+k).classList.toggle('sel',selType==k)})}
 function pick(t){selType=t;mark()}
 function st(v){var x=parseFloat(($('xin').value||'0').replace(',','.'))||0;x=Math.max(0,x+v);$('xin').value=x}
 function saveDay(){
  var x=Math.max(0,parseFloat(($('xin').value||'0').replace(',','.'))||0);
  var n=$('nin').value.trim();
- if(!selType&&x>0)selType='L';
  if(selType||n)D.days[selKey]={t:selType||'',x:x,n:n};
  save();closeAll();draw();
 }
